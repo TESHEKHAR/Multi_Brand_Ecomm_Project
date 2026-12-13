@@ -5,17 +5,27 @@ import { getBrands } from "../redux/brand/brandSlice";
 import { getCategories } from "../redux/category/categorySlice";
 import { Select, Input, Pagination, ConfigProvider, theme } from "antd";
 import { SearchOutlined, ArrowRightOutlined } from "@ant-design/icons";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Reveal from "./Reveal";
 
 const { Option } = Select;
 
 const HomeProducts = () => {
   const dispatch = useDispatch();
+  const location = useLocation();
 
   const { products = [] } = useSelector((state) => state.product);
   const { brands = [] } = useSelector((state) => state.brand);
   const { categories = [] } = useSelector((state) => state.category);
+
+  /* Login check - price sirf logged-in user ko dikhega */
+  const isLoggedIn = (() => {
+    try {
+      return Boolean(JSON.parse(localStorage.getItem("user")));
+    } catch {
+      return false;
+    }
+  })();
 
   const [selectedBrand, setSelectedBrand] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -218,7 +228,7 @@ const HomeProducts = () => {
                         to={`/product/${p.slug}`}
                         className="relative block overflow-hidden bg-[linear-gradient(160deg,#ffffff,#eef1ec)]"
                       >
-                        {hasDiscount && (
+                        {isLoggedIn && hasDiscount && (
                           <span className="absolute left-3 top-3 z-10 rounded-full bg-[#f2b84b] px-2.5 py-1 text-[11px] font-black text-[#0a1311] shadow-md">
                             {off}% OFF
                           </span>
@@ -238,13 +248,25 @@ const HomeProducts = () => {
                         </h3>
 
                         <div className="mt-2 flex items-baseline justify-center gap-2">
-                          <span className="text-xl font-extrabold text-[#f2b84b]">
-                            ${p.discountPrice || p.listPrice}
-                          </span>
-                          {hasDiscount && (
-                            <span className="text-sm text-[#7f8c85] line-through">
-                              ${p.listPrice}
-                            </span>
+                          {isLoggedIn ? (
+                            <>
+                              <span className="text-xl font-extrabold text-[#f2b84b]">
+                                ${p.discountPrice || p.listPrice}
+                              </span>
+                              {hasDiscount && (
+                                <span className="text-sm text-[#7f8c85] line-through">
+                                  ${p.listPrice}
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <Link
+                              to="/login"
+                              state={{ from: location.pathname }}
+                              className="text-sm font-bold text-[#f2b84b] underline-offset-4 hover:underline"
+                            >
+                              🔒 Login to best price available
+                            </Link>
                           )}
                         </div>
 

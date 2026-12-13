@@ -11,7 +11,13 @@ const ProductCard = () => {
     (state) => state.product
   );
 
-  const isLoggedIn = Boolean(JSON.parse(localStorage.getItem("user")));
+  const isLoggedIn = (() => {
+    try {
+      return Boolean(JSON.parse(localStorage.getItem("user")));
+    } catch {
+      return false;
+    }
+  })();
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -90,19 +96,28 @@ const ProductCard = () => {
                     </h3>
 
                     <div className="mt-2">
-                      <p className="text-blue-700 font-bold text-sm sm:text-base">
-                        $
-                        {Number(
-                          isLoggedIn
-                            ? product.discountPrice
-                            : product.listPrice
-                        ).toLocaleString()}
-                      </p>
+                      {isLoggedIn ? (
+                        <>
+                          <p className="text-blue-700 font-bold text-sm sm:text-base">
+                            $
+                            {Number(
+                              product.discountPrice || product.listPrice
+                            ).toLocaleString()}
+                          </p>
 
-                      {isLoggedIn && product.discountPrice && (
-                        <p className="text-xs sm:text-sm text-gray-400 line-through">
-                          ${Number(product.listPrice).toLocaleString()}
-                        </p>
+                          {product.discountPrice && (
+                            <p className="text-xs sm:text-sm text-gray-400 line-through">
+                              ${Number(product.listPrice).toLocaleString()}
+                            </p>
+                          )}
+                        </>
+                      ) : (
+                        <Link
+                          to="/login"
+                          className="text-sm font-semibold text-blue-600 hover:underline"
+                        >
+                          🔒 Login to best price available
+                        </Link>
                       )}
                     </div>
 
