@@ -1,6 +1,5 @@
-
 import React, { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getProductBySlug } from "../redux/product/productSlice";
 import BrandHeader from "../components/BrandHeader";
@@ -10,18 +9,32 @@ import Footer from "../components/Footer";
 const ProductDetails = () => {
   const { slug } = useParams();
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const { singleProduct, loading, error } = useSelector(
     (state) => state.product
   );
 
-  const isLoggedIn = Boolean(JSON.parse(localStorage.getItem("user")));
+  const isLoggedIn = (() => {
+    try {
+      return Boolean(JSON.parse(localStorage.getItem("user")));
+    } catch {
+      return false;
+    }
+  })();
 
   useEffect(() => {
     if (slug) dispatch(getProductBySlug(slug));
   }, [slug, dispatch]);
 
   const handleAddToCart = () => {
+    /* Login nahi hai to cart me add nahi hoga, login page par bhejo */
+    if (!isLoggedIn) {
+      navigate("/login", { state: { from: location.pathname } });
+      return;
+    }
+
     dispatch(
       addToCart({
         productId: singleProduct._id,
@@ -191,32 +204,42 @@ const ProductDetails = () => {
                   {isLoggedIn ? "Your Member Price" : "Product Price"}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-4">
+                {isLoggedIn ? (
+                  <>
+                    <div className="flex flex-wrap items-center gap-4">
 
-                  <span className="text-3xl md:text-4xl font-extrabold text-[#2de2c8]">
-                    ${Number(
-                      isLoggedIn ? discountPrice : listPrice
-                    ).toLocaleString()}
-                  </span>
+                      <span className="text-3xl md:text-4xl font-extrabold text-[#2de2c8]">
+                        ${Number(discountPrice || listPrice).toLocaleString()}
+                      </span>
 
-                  {isLoggedIn && discountPrice > 0 && (
-                    <span className="text-lg text-gray-500 line-through">
-                      ${Number(listPrice).toLocaleString()}
-                    </span>
-                  )}
+                      {discountPrice > 0 && (
+                        <span className="text-lg text-gray-500 line-through">
+                          ${Number(listPrice).toLocaleString()}
+                        </span>
+                      )}
 
-                </div>
+                    </div>
 
-                {!isLoggedIn && (
-                  <p className="text-gray-400 text-xs mt-3">
-                    Login to access your member pricing.
-                  </p>
-                )}
+                    {discountPrice > 0 && (
+                      <p className="text-[#f2b84b] text-sm mt-3 font-medium">
+                        Exclusive member pricing available
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      state={{ from: location.pathname }}
+                      className="inline-flex items-center gap-2 text-xl md:text-2xl font-extrabold text-[#2de2c8] hover:text-[#f2b84b] transition-colors duration-300"
+                    >
+                      🔒 Login to see price
+                    </Link>
 
-                {isLoggedIn && discountPrice > 0 && (
-                  <p className="text-[#f2b84b] text-sm mt-3 font-medium">
-                    Exclusive member pricing available
-                  </p>
+                    <p className="text-gray-400 text-xs mt-3">
+                      Login to access your member pricing.
+                    </p>
+                  </>
                 )}
 
               </div>
@@ -282,7 +305,7 @@ const ProductDetails = () => {
                 >
                   {stock > 0 ? (
                     <>
-                      Add to Cart
+                      {isLoggedIn ? "Add to Cart" : "Login to Add to Cart"}
                       <span className="text-xl transition-transform duration-300 group-hover:translate-x-1">
                         →
                       </span>

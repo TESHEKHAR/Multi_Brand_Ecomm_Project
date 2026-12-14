@@ -918,7 +918,7 @@ const Product = () => {
         <div className="mb-4">
 
           <p className="mb-2">
-            CSV file select करें:
+            Select CSV File:
           </p>
 
           <Upload
